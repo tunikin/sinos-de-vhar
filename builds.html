@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100e10"><meta name="description" content="Sinos de Vhar: Action RPG de fantasia sombria. Explore a gameplay, seis classes, builds e o catálogo de equipamentos.">
 <title>Builds | Sinos de Vhar</title>
-<link rel="icon" href="assets/bell.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="assets/bell.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="page-builds">
 <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -15,16 +15,20 @@
 </header>
 <main id="main">
 <section id="builds" class="section build-section"><div class="wrap">
- <div class="sectionhead"><p class="eyebrow">04 / Guia de endgame</p><h2>Mestre de <em>habilidades</em></h2><p>Recomendações de sinergia, testadas com o motor do jogo. Os itens certos fazem toda a diferença.</p></div>
- <div class="build-tabs" id="build-tabs" role="tablist" aria-label="Escolha uma build"></div>
- <div id="build-panel" class="build-panel" aria-live="polite"><p>Carregando builds…</p></div>
- <p class="fine">Guia da versão testada em 29/12/2026. Os números de desempenho dependem do equipamento, afixos, atributos e Excelência. Não representam um ranking universal de DPS.</p>
+ <div class="sectionhead"><p class="eyebrow">04 / Guia de endgame</p><h2>Tier list da <em>Torre</em></h2><p>Escolha a classe para comparar suas builds, ver equipamentos e assistir à gameplay de cada uma.</p></div>
+ <div id="build-class-picker" class="build-class-grid"></div>
+ <div id="build-class-head" hidden></div>
+ <div id="tier-legend" hidden></div>
+ <div class="rank-grid" id="build-tabs" aria-label="Builds da classe" hidden></div>
+ <div id="build-panel" class="build-panel" aria-live="polite" hidden><p>Carregando builds…</p></div>
+ <p class="fine">Avaliação da versão de 29/12/2026. Resultado de testes isolados da Torre, não recorde de uma subida contínua. Os resultados variam com equipamento, rolagens e execução.</p>
 </div></section>
 </main>
 <footer><div class="wrap footer-inner"><div><a class="brand" href="index.html"><img src="assets/bell.svg" alt=""><span>SINOS <small>DE</small> VHAR</span></a><p>Action RPG de fantasia sombria. Projeto em desenvolvimento.</p></div><div><p>Dados do jogo · Versão de 29/12/2026</p><p class="asset-credits">Modelos: <a href="https://kaylousberg.itch.io/">KayKit</a> (CC0) · Ícones: <a href="https://game-icons.net/">game-icons.net</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)</p><a href="#main">Voltar ao topo ↑</a></div></div></footer>
 <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 <dialog id="item-dialog" aria-labelledby="dialog-title"><button id="close-dialog" class="dialog-close" aria-label="Fechar">×</button><div id="dialog-body"></div></dialog>
 <noscript><div class="note">Ative o JavaScript para explorar o catálogo e as builds.</div></noscript>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>
+

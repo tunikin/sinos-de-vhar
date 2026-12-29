@@ -12,3 +12,8 @@ Catálogo: 387 itens-base; extraído do Jogo(1).pck de 29/12/2026, com todos os 
 
 ## Identidade visual
 A interface foi inspirada na HUD e no menu originais; os seis personagens foram renderizados diretamente do jogo. Modelos KayKit (CC0). Ícones game-icons.net (CC BY 3.0), créditos mantidos nas páginas.
+
+
+## Tier list da Torre
+
+18 builds, três por classe, navegação por classe e filtro S/A/B/C/D. Seis desafios de Tormento V por build (199, 200, 499, 500, 999 e 1000, isolados, até 120 s). Condições de teste e critério de tier constam na tela e no campo ranking_method. O resultado não representa uma subida contínua. Vídeos nativos de 60 FPS de cada build, gravados com o próprio jogo no andar 199. 
