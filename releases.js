@@ -173,6 +173,46 @@
     if (!isCurrent) card.append(el("p", "fine", "Registro histórico. O pacote não está disponível para download público nesta página."));
     return card;
   }
+  // Ordem das crônicas independe da data de publicação de uma nota arquivada.
+  // SemVer: versões estáveis vencem pré-lançamentos da mesma base; metadados
+  // de build não alteram precedência. Tags fora do padrão ficam ao fim, por data.
+  function semver(tag) {
+    const m = String(tag).match(/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/i);
+    if (!m) return null;
+    const pre = m[4] ? m[4].split(".") : [];
+    if (pre.some(p => /^0\d+$/.test(p))) return null;
+    return { core: m.slice(1, 4), pre };
+  }
+  function compareNumberText(a, b) {
+    return a.length - b.length || (a > b ? 1 : a < b ? -1 : 0);
+  }
+  function compareSemver(a, b) {
+    for (let i = 0; i < 3; i++) {
+      const c = compareNumberText(a.core[i], b.core[i]);
+      if (c) return c;
+    }
+    if (!a.pre.length || !b.pre.length) return Number(!a.pre.length) - Number(!b.pre.length);
+    for (let i = 0; i < Math.min(a.pre.length, b.pre.length); i++) {
+      const x = a.pre[i], y = b.pre[i];
+      if (x === y) continue;
+      const nx = /^\d+$/.test(x), ny = /^\d+$/.test(y);
+      if (nx && ny) return compareNumberText(x, y);
+      if (nx !== ny) return nx ? -1 : 1;
+      return x > y ? 1 : -1;
+    }
+    return a.pre.length - b.pre.length;
+  }
+  function historyOrder(state) {
+    return state.entries.slice().sort((a, b) => {
+      if (a === state.current || b === state.current) return Number(b === state.current) - Number(a === state.current);
+      const va = semver(a.tag), vb = semver(b.tag);
+      if (va && vb) {
+        const c = compareSemver(vb, va);
+        if (c) return c;
+      } else if (va || vb) return va ? -1 : 1;
+      return b.time - a.time || a.tag.localeCompare(b.tag);
+    });
+  }
   function displayHistory(state) {
     const list = $("history-list"), status = $("history-status"), fallback = $("history-fallback");
     if (!list) return;
@@ -182,8 +222,8 @@
       status.textContent = "Ainda não há versões publicadas. As notas oficiais aparecerão automaticamente a cada nova versão.";
       fallback.hidden = false;
     } else {
-      status.textContent = state.entries.length + (state.entries.length === 1 ? " versão publicada" : " versões publicadas") + " · mais recente primeiro. Somente a versão atual tem download público.";
-      for (const r of state.entries) list.append(patch(r, state));
+      status.textContent = state.entries.length + (state.entries.length === 1 ? " versão publicada" : " versões publicadas") + " · versão atual em destaque; demais em ordem de versão. Somente a versão atual tem download público.";
+      for (const r of historyOrder(state)) list.append(patch(r, state));
     }
     if (location.hash) {
       const target = document.getElementById(location.hash.slice(1));

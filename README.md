@@ -36,3 +36,5 @@ As notas são renderizadas como texto seguro, sem HTML arbitrário ou botões de
 Se a versão atual tiver um problema, substitua a marca de validação por `<!-- vhar:withdrawn -->` e informe a razão nas notas. Mantenha a release como histórico, retirando o pacote público após arquivamento privado e verificado. O Download fica indisponível enquanto nenhuma versão atual validada estiver publicada.
 
 Para rollback, restaure exclusivamente o ZIP privado escolhido e publique-o como nova release atual validada **ou** restaure o asset da release antiga e mova a marca `<!-- vhar:current -->` para ela. Confirme que existe exatamente uma marca current, que só o pacote atual está público, e que o antigo problemático permanece arquivado de forma privada. A página exibirá apenas esse pacote restaurado; todas as notas seguem no histórico.
+
+O Histórico exibe a versão pública atual primeiro (inclusive após rollback), seguida das demais em ordem SemVer decrescente, independentemente da data em que as notas foram publicadas. Tags fora do padrão SemVer ficam ao fim, por data de publicação.
