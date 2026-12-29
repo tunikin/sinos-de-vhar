@@ -57,7 +57,7 @@ function bindItems(parent){
 function renderClasses(){
  $("class-grid").innerHTML=clsOrder.map(id=>{
   const c=classes[id],i=byId.get(id+"_mitico");
-  return `<article class="class-card">${icon(i)}<div><h3>${esc(c.name)}</h3><small>Recurso · ${esc(c.resource)}</small><p>${esc(c.story)}</p><button data-class-build="${id}">Ver build →</button></div></article>`;
+  return `<article class="class-card class-${id}"><div class="class-model"><div class="class-ring"></div><img src="assets/hero-${id}.webp" alt="Modelo original: ${esc(c.name)}" loading="lazy"><span class="class-resource">${esc(c.resource)}</span></div><div class="class-details">${icon(i)}<h3>${esc(c.name)}</h3><p>${esc(c.story)}</p><button class="game-menu-button" data-class-build="${id}">Selecionar build <span>→</span></button></div></article>`;
  }).join("");
  $("class-grid").querySelectorAll("[data-class-build]").forEach(b=>b.addEventListener("click",()=>{location.href="builds.html?build="+encodeURIComponent(b.dataset.classBuild==="engenheiro"?"turret":b.dataset.classBuild);}));
 }
@@ -67,7 +67,7 @@ function renderBuild(){
  const b=builds.find(x=>x.id===currentBuild)||builds[0];
  const gear=b.gear.map(g=>{const i=byId.get(g.id),r=rarity(i);return `<button class="gear-button" data-item="${esc(i.id)}" data-rarity="${r}" data-note="${esc(g.note)}" style="--rarity:${colors[r]}">${icon(i)}<span class="gear-text"><small>${esc(g.slot)} · ${rarityNames[r]}</small><b>${esc(i.name)}</b>${g.note?`<span>${esc(g.note)}</span>`:""}</span></button>`;}).join("");
  const block=(title,text)=>!text?"":`<div class="detail-block"><h4>${esc(title)}</h4><p>${esc(text)}</p></div>`;
- $("build-panel").innerHTML=`<div class="build-head"><div><div class="build-tag">${esc(className(b.cls))} · ENDGAME / NÍVEL 40</div><h3>${esc(b.title)}</h3><p>${esc(b.style)}</p></div>${b.id==="turret"?'<div class="build-metric"><strong>104</strong><small>torretas simultâneas em simulação otimizada</small></div>':""}</div><div class="build-layout"><div><h3>Equipamentos recomendados</h3><div class="gear-list">${gear}</div></div><div>${block("Atributos",b.attributes)}${block("Barra de habilidades",b.bar)}${block("Passivas",b.passives)}${block("Sinergia",b.synergy)}${block("Como jogar",b.rotation)}${block("Afixos prioritários",b.affixes)}${block("Alternativas e observações",b.tip?.join(" "))}</div></div>`;
+ $("build-panel").innerHTML=`<div class="build-head"><div class="build-avatar"><img src="assets/hero-${b.cls}.webp" alt="" loading="lazy"></div><div class="build-heading"><div class="build-tag">${esc(className(b.cls))} · ENDGAME / NÍVEL 40</div><h3>${esc(b.title)}</h3><p>${esc(b.style)}</p></div>${b.id==="turret"?'<div class="build-metric"><strong>104</strong><small>torretas simultâneas em simulação otimizada</small></div>':""}</div><div class="build-layout"><div><h3>Equipamentos recomendados</h3><div class="gear-list">${gear}</div></div><div>${block("Atributos",b.attributes)}${block("Barra de habilidades",b.bar)}${block("Passivas",b.passives)}${block("Sinergia",b.synergy)}${block("Como jogar",b.rotation)}${block("Afixos prioritários",b.affixes)}${block("Alternativas e observações",b.tip?.join(" "))}</div></div>`;
  bindItems($("build-panel"));
 }
 function applyFilters(resetPage=true){
