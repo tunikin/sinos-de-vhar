@@ -89,3 +89,58 @@ footer{background:#0c0912;border-top:1px solid #765333}.footer-inner p{font-size
 .tower-evidence{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 0 22px;margin-bottom:20px;border-bottom:1px solid #65472d}.tower-evidence h3{font-size:1.12rem;color:#e9c98e;margin:0 0 10px}.build-gameplay{width:100%;aspect-ratio:16/9;display:block;background:#08060a;border:1px solid #8d663e;object-fit:contain}.tower-summary{font-size:13px;color:#e8b971;margin-bottom:10px}.tower-table-wrap{overflow:auto}.tower-table{border-collapse:collapse;font-size:11px;white-space:nowrap;width:100%;background:#100c17}.tower-table th,.tower-table td{padding:8px 6px;border-bottom:1px solid #4e3846;text-align:left}.tower-table thead{color:#ddbd83;background:#231829}.tower-table td.pass{color:#8bd2a0}.tower-table td.fail{color:#f39b8d}.pending-video{aspect-ratio:16/9;display:grid;align-content:center;justify-items:center;gap:8px;background:radial-gradient(ellipse,#39283a,#100b15);border:1px solid #765536;color:var(--gold);font-size:13px}.pending-video span{font-size:27px}
 @media(max-width:960px){.build-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-grid{grid-template-columns:1fr}.rank-card{min-height:76px}.tower-evidence{grid-template-columns:1fr}}
 @media(max-width:680px){.build-class-grid{grid-template-columns:1fr}.build-class-card{min-height:106px}.class-pick-art{width:95px;height:100px}.rank-class-header{padding:10px;gap:10px}.rank-class-header img{width:67px;height:75px}.rank-card{padding:9px}.rank-card .tier{width:42px;height:42px;font-size:25px}.tier-controls button{padding:5px 9px}.tower-evidence h3{font-size:1rem}.tower-table th,.tower-table td{padding:6px 5px}.build-head>.tier{width:42px;height:42px;font-size:25px}.tower-evidence{gap:14px}}
+
+
+/* Download e crônicas: navegação das oito abas e identidade do Refúgio */
+@media(min-width:761px) and (max-width:1220px){.topbar .version{display:none}.topbar{gap:9px}.topbar .site-nav{gap:4px!important}.topbar .site-nav a{padding:0 9px;font-size:11px}}
+@media(max-width:760px){html{scroll-padding-top:136px}.topbar{height:auto;min-height:94px;flex-direction:column;align-items:flex-start;padding:8px 10px;gap:7px}.topbar .version{display:none}.topbar .site-nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;overflow:visible;padding:0}.topbar .site-nav a{min-width:0;min-height:34px;padding:0 3px;justify-content:center;font-size:11px}.home-links a:last-child{grid-column:auto}}
+@media(min-width:961px){.home-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.release-section{padding-top:55px;max-width:var(--max);min-height:calc(100vh - 230px)}
+.release-hero{min-height:335px;border:1px solid #a0794a;border-radius:3px;background:#17101d;position:relative;isolation:isolate;display:flex;align-items:center;padding:36px 40px;overflow:hidden;box-shadow:inset 0 0 0 3px #100b16,0 10px 40px #05030a70}
+.release-hero-art{z-index:-1;position:absolute;inset:0;background:linear-gradient(90deg,#140d1dfc 0%,#140d1ded 46%,#140d1d55 75%,#140d1d30 100%),url('assets/realm-refugio.webp') center right/cover no-repeat}
+.release-hero-copy{max-width:680px;width:100%}
+.release-hero-copy>h3{font-size:clamp(1.65rem,4vw,2.9rem);color:#f1d3a0;margin:7px 0 13px;overflow-wrap:anywhere}
+.release-status{color:#cabbce;font-size:14px;margin:10px 0 14px}
+.release-disclaimer{font-size:12px;margin-top:19px;color:#bfb0c7}
+.release-meta{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;color:#dac29c;font-size:13px;margin:9px 0 11px}
+.release-meta .badge{font-size:11px}
+.release-file{font-size:13px;color:#c1b4c9;overflow-wrap:anywhere;margin-bottom:12px}
+.release-actions,.release-fallback{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:15px 0}
+.release-actions .btn{min-height:48px}
+.release-hash{font-size:10px;word-break:break-all;color:#b9a8c3;max-width:100%;margin-top:9px}
+.release-install{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 40px}
+.release-install article{border:1px solid #765434;background:linear-gradient(145deg,#201729,#15101b);border-radius:3px;padding:17px 20px;box-shadow:inset 0 0 0 2px #0c0913}
+.release-install .feature-num{margin-bottom:5px}
+.release-install h3{font-size:1.24rem;color:var(--gold);margin-bottom:6px}
+.release-install p{font-size:13px;color:#c7b8ce}
+.release-section-heading,.release-history-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.release-section-heading h3,.release-history-banner h3{color:#e7c68d;margin-top:3px;font-size:1.65rem}
+.release-list{display:grid;gap:9px}
+.release-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#17101e;border:1px solid #715138;border-radius:3px;padding:15px}
+.release-row h3{color:#e9c789;overflow-wrap:anywhere}
+.release-row p{font-size:12px;margin-top:4px}
+.release-row .release-actions{margin:0}
+.release-history-banner{padding:18px 22px;border:1px solid #987048;background:radial-gradient(ellipse at left,#38233a,#19101d 75%);border-radius:3px;box-shadow:inset 0 0 0 3px #110b18}
+.release-history-banner p:last-child{font-size:13px;margin-top:4px}
+.release-timeline{display:grid;gap:15px;margin-top:19px}
+.patch-card{position:relative;background:linear-gradient(150deg,#211727,#140e19 75%);border:1px solid #88633c;border-radius:3px;padding:23px 27px;box-shadow:inset 0 0 0 3px #100b15;overflow-wrap:anywhere}
+.patch-card:first-child{border-color:#e1ae64}
+.patch-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #624731;padding-bottom:14px}
+.patch-heading h3{font-size:clamp(1.45rem,3vw,2.1rem);color:var(--gold);margin-bottom:5px}
+.patch-heading .release-meta{margin:0}
+.patch-notes{color:#e6d9e7;padding-top:14px}
+.patch-notes h4,.patch-notes h5{color:#efc27d;font-family:var(--serif);font-weight:500;font-size:1.23rem;margin:15px 0 7px}
+.patch-notes h5{font-size:1.06rem;color:#e3c394}
+.patch-notes p,.patch-notes li{color:#d2c4d6;font-size:14px;line-height:1.7}
+.patch-notes ul,.patch-notes ol{margin:6px 0 14px;padding-left:24px}
+.patch-notes li{margin-bottom:4px}
+.patch-notes p+p{margin-top:7px}
+.patch-notes code{background:#0e0a13;padding:2px 5px;border:1px solid #473247;border-radius:3px;color:#f5d1a1}
+.release-noscript{margin:20px auto}
+.release-noscript a{color:var(--gold);text-decoration:underline}
+@media(max-width:680px){.release-section{padding-top:30px}.release-hero{padding:20px 17px;min-height:330px}.release-hero-art{background:linear-gradient(90deg,#140d1dec 0%,#140d1de0 55%,#140d1da0 100%),url('assets/realm-refugio.webp') center/cover no-repeat}.release-install{grid-template-columns:1fr;margin-bottom:25px;gap:8px}.release-install article{padding:12px 15px}.release-install .feature-num{font-size:1.3rem;float:left;margin-right:12px}.release-install h3{padding-top:2px}.release-install p{clear:both}.release-history-banner,.patch-card{padding:14px 15px}.patch-heading{gap:8px}.release-section-heading{gap:6px}.release-row{gap:9px}.release-actions,.release-fallback{margin:12px 0}.release-actions .btn,.release-fallback .btn{font-size:12px;padding:10px 12px}.release-actions .btn.primary{width:100%}}
+
+.release-rollback-note{font-size:13px;margin:-5px 0 13px;color:#c8b5ce}
+.withdrawn-section{border-top:1px solid #60413f;margin-top:35px;padding-top:24px}
+.withdrawn-section .patch-card{border-color:#78514b}
+.withdrawn-section .release-section-heading p:last-child{font-size:13px;margin-top:4px}
