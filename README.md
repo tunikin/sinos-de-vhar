@@ -1,5 +1,5 @@
 # Sinos de Vhar — website
-Site estático de apresentação, gameplay, guia de builds e compêndio de itens em PT-BR. Não contém o executável, saves de jogadores, código-fonte do jogo ou credenciais.
+Site estático de várias páginas independentes (Início, O jogo, Gameplay, Classes, Builds e Itens), com compêndio em PT-BR. Não contém o executável, saves de jogadores, código-fonte do jogo ou credenciais.
 
 ## Publicação
 Suba os arquivos da raiz deste site para um repositório próprio. Ative Settings → Pages → Deploy from a branch → main / (root). Os caminhos são relativos, preparados para Github Pages.

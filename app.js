@@ -5,7 +5,7 @@ const colors=["#c5c1bd","#76ce83","#77aaf4","#bd8bf4","#e5a254","#ef6a86"];
 const clsOrder=["carrasco","tecela","predador","guardiao","arauto","engenheiro"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-let catalog=[],classes={},builds=[],byId=new Map(),currentBuild="turret",page=1,filtered=[],dialogItem=null,dialogNote="";
+let catalog=[],classes={},builds=[],byId=new Map(),currentBuild=new URLSearchParams(location.search).get("build")||"turret",page=1,filtered=[],dialogItem=null,dialogNote="";
 const pageSize=24;
 const tooltip=$("tooltip"),dialog=$("item-dialog");
 const isTouch=()=>matchMedia("(hover:none)").matches;
@@ -59,11 +59,11 @@ function renderClasses(){
   const c=classes[id],i=byId.get(id+"_mitico");
   return `<article class="class-card">${icon(i)}<div><h3>${esc(c.name)}</h3><small>Recurso · ${esc(c.resource)}</small><p>${esc(c.story)}</p><button data-class-build="${id}">Ver build →</button></div></article>`;
  }).join("");
- $("class-grid").querySelectorAll("[data-class-build]").forEach(b=>b.addEventListener("click",()=>{currentBuild=b.dataset.classBuild==="engenheiro"?"turret":b.dataset.classBuild;renderBuild();document.querySelector("#builds").scrollIntoView({behavior:"smooth"});}));
+ $("class-grid").querySelectorAll("[data-class-build]").forEach(b=>b.addEventListener("click",()=>{location.href="builds.html?build="+encodeURIComponent(b.dataset.classBuild==="engenheiro"?"turret":b.dataset.classBuild);}));
 }
 function renderBuild(){
  $("build-tabs").innerHTML=builds.map(b=>`<button role="tab" data-build="${esc(b.id)}" aria-selected="${b.id===currentBuild}" aria-controls="build-panel">${esc(b.id==="turret"?"★ Torreta • Especial":classes[b.cls].name)}</button>`).join("");
- $("build-tabs").querySelectorAll("[data-build]").forEach(b=>b.addEventListener("click",()=>{currentBuild=b.dataset.build;renderBuild();const selected=$("build-tabs").querySelector('[aria-selected="true"]');selected?.focus({preventScroll:true});}));
+ $("build-tabs").querySelectorAll("[data-build]").forEach(b=>b.addEventListener("click",()=>{currentBuild=b.dataset.build;history.replaceState(null,"","?build="+encodeURIComponent(currentBuild));renderBuild();const selected=$("build-tabs").querySelector('[aria-selected="true"]');selected?.focus({preventScroll:true});}));
  const b=builds.find(x=>x.id===currentBuild)||builds[0];
  const gear=b.gear.map(g=>{const i=byId.get(g.id),r=rarity(i);return `<button class="gear-button" data-item="${esc(i.id)}" data-rarity="${r}" data-note="${esc(g.note)}" style="--rarity:${colors[r]}">${icon(i)}<span class="gear-text"><small>${esc(g.slot)} · ${rarityNames[r]}</small><b>${esc(i.name)}</b>${g.note?`<span>${esc(g.note)}</span>`:""}</span></button>`;}).join("");
  const block=(title,text)=>!text?"":`<div class="detail-block"><h4>${esc(title)}</h4><p>${esc(text)}</p></div>`;
@@ -89,17 +89,17 @@ function renderCatalog(){
  }).join(""):'<p class="empty">Nenhum item corresponde aos filtros. Tente alterar a busca.</p>';
  bindItems($("item-grid"));
 }
-for(const id of ["class-filter","rarity-filter","category-filter","sort"])$(id).addEventListener("change",()=>applyFilters());
-$("search").addEventListener("input",()=>applyFilters());
-$("reset").addEventListener("click",()=>{for(const id of ["search","class-filter","rarity-filter","category-filter"])$(id).value="";$("sort").value="rarity";applyFilters();});
-$("prev").addEventListener("click",()=>{page--;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
-$("next").addEventListener("click",()=>{page++;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
+for(const id of ["class-filter","rarity-filter","category-filter","sort"])$(id)?.addEventListener("change",()=>applyFilters());
+$("search")?.addEventListener("input",()=>applyFilters());
+$("reset")?.addEventListener("click",()=>{for(const id of ["search","class-filter","rarity-filter","category-filter"])$(id).value="";$("sort").value="rarity";applyFilters();});
+$("prev")?.addEventListener("click",()=>{page--;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
+$("next")?.addEventListener("click",()=>{page++;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
 Promise.all([fetch("assets/catalog.json").then(r=>{if(!r.ok)throw Error("Catálogo indisponível");return r.json();}),fetch("assets/builds.json").then(r=>{if(!r.ok)throw Error("Builds indisponíveis");return r.json();})]).then(([d,b])=>{
- catalog=d.items;classes=d.classes;builds=b;
+ catalog=d.items;classes=d.classes;builds=b;if(!builds.some(x=>x.id===currentBuild))currentBuild="turret";
  for(const i of catalog){byId.set(i.id,i);i.search=norm([i.name,i.cat,className(i.cls),i.desc,...i.fixed_effects,...i.examples.flatMap(e=>e.lines)].join(" "));}
  const option=(value,label)=>`<option value="${esc(value)}">${esc(label)}</option>`;
- $("class-filter").insertAdjacentHTML("beforeend",clsOrder.map(k=>option(k,classes[k].name)).join(""));
- $("rarity-filter").insertAdjacentHTML("beforeend",rarityNames.map((n,i)=>option(i,n)).join(""));
- $("category-filter").insertAdjacentHTML("beforeend",[...new Set(catalog.map(i=>i.cat))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>option(n,n)).join(""));
- renderClasses();renderBuild();applyFilters();
-}).catch(e=>{console.error(e);$("class-grid").innerHTML='<p>Não foi possível carregar os dados.</p>';$("build-panel").innerHTML='<p>Não foi possível carregar as builds.</p>';$("item-grid").innerHTML='<p class="empty">Não foi possível carregar o catálogo. Abra o site por um servidor HTTP.</p>';});
+ if($("class-filter")) $("class-filter").insertAdjacentHTML("beforeend",clsOrder.map(k=>option(k,classes[k].name)).join(""));
+ if($("rarity-filter")) $("rarity-filter").insertAdjacentHTML("beforeend",rarityNames.map((n,i)=>option(i,n)).join(""));
+ if($("category-filter")) $("category-filter").insertAdjacentHTML("beforeend",[...new Set(catalog.map(i=>i.cat))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>option(n,n)).join(""));
+ if($("class-grid"))renderClasses();if($("build-panel"))renderBuild();if($("item-grid"))applyFilters();
+}).catch(e=>{console.error(e);if($("class-grid")) $("class-grid").innerHTML='<p>Não foi possível carregar os dados.</p>';if($("build-panel")) $("build-panel").innerHTML='<p>Não foi possível carregar as builds.</p>';if($("item-grid")) $("item-grid").innerHTML='<p class="empty">Não foi possível carregar o catálogo. Abra o site por um servidor HTTP.</p>';});

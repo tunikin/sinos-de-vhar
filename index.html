@@ -5,12 +5,12 @@
 <meta name="theme-color" content="#100e10"><meta name="description" content="Sinos de Vhar: Action RPG de fantasia sombria. Explore a gameplay, seis classes, builds e o catálogo de equipamentos.">
 <title>Sinos de Vhar — O eco do abismo</title>
 <link rel="icon" href="assets/bell.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
-</head>
-<body>
+<script>const oldLinks={"#jogo":"jogo.html","#gameplay":"gameplay.html","#classes":"classes.html","#builds":"builds.html","#itens":"itens.html"};if(oldLinks[location.hash])location.replace(oldLinks[location.hash]);</script></head>
+<body class="page-inicio">
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="topbar">
- <a class="brand" href="#inicio" aria-label="Sinos de Vhar, início"><img src="assets/bell.svg" alt=""><span>SINOS <small>DE</small> VHAR</span></a>
- <nav aria-label="Navegação principal"><a href="#jogo">O jogo</a><a href="#gameplay">Gameplay</a><a href="#classes">Classes</a><a href="#builds">Builds</a><a href="#itens">Itens</a></nav>
+ <a class="brand" href="index.html" aria-label="Sinos de Vhar, início"><img src="assets/bell.svg" alt=""><span>SINOS <small>DE</small> VHAR</span></a>
+ <nav aria-label="Navegação principal" class="site-nav"><a href="index.html" class="active" aria-current="page">Início</a><a href="jogo.html">O jogo</a><a href="gameplay.html">Gameplay</a><a href="classes.html">Classes</a><a href="builds.html">Builds</a><a href="itens.html">Itens</a></nav>
  <span class="version"><i></i> EM DESENVOLVIMENTO</span>
 </header>
 <main id="main">
@@ -22,58 +22,16 @@
   <h1>SINOS<span> DE </span>VHAR</h1>
   <p class="hero-tag">O chamado dos sinos ecoa no abismo.</p>
   <p class="hero-caption">Desafie hordas, forje lendas e enfrente o Infinito. Sozinho ou com até três aliados.</p>
-  <div class="actions"><a href="#gameplay" class="btn primary"><span class="playmark" aria-hidden="true"></span> Assistir à gameplay</a><a href="#builds" class="btn subtle">Explorar builds <span aria-hidden="true">→</span></a></div>
+  <div class="actions"><a href="gameplay.html" class="btn primary"><span class="playmark" aria-hidden="true"></span> Assistir à gameplay</a><a href="builds.html" class="btn subtle">Explorar builds <span aria-hidden="true">→</span></a></div>
  </div>
  <div class="hero-credit">GAMEPLAY REAL · TORRE, ANDAR 200</div>
-</section>
-<section class="statbar" aria-label="Destaques do jogo">
+</section><section class="statbar" aria-label="Destaques do jogo">
  <div><strong>6</strong><span>CLASSES</span></div><div><strong>4</strong><span>ATOS</span></div><div><strong>8</strong><span>DIFICULDADES</span></div><div><strong>4</strong><span>JOGADORES COOP</span></div><div><strong>387</strong><span>ITENS-BASE</span></div>
-</section>
-<section class="section wrap" id="jogo">
- <div class="sectionhead"><p class="eyebrow">01 / O mundo</p><h2>Seu destino é forjado<br><em>no combate.</em></h2><p>Um hack and slash 3D em que o poder vem das escolhas: habilidades, equipamentos, atributos e sinergias de cada classe.</p></div>
- <div class="feature-grid">
-  <article class="feature"><div class="feature-num">I</div><h3>Campanha</h3><p>Explore 4 atos e 20 mapas, enfrente chefes e descubra eventos e masmorras secretas.</p></article>
-  <article class="feature"><div class="feature-num">II</div><h3>Torre do Infinito</h3><p>Desafie ondas e guardiões em andares cada vez mais exigentes. Supere seus próprios limites.</p></article>
-  <article class="feature"><div class="feature-num">III</div><h3>Cooperação</h3><p>Forme um grupo de até quatro jogadores, compartilhe aventuras e receba recompensas individuais.</p></article>
-  <article class="feature"><div class="feature-num">IV</div><h3>Loot e progressão</h3><p>Encontre equipamentos míticos, aprimoramentos, passivas, mascotes e builds para o fim de jogo.</p></article>
- </div>
-</section>
-<section id="gameplay" class="section media-section"><div class="wrap">
- <div class="sectionhead"><p class="eyebrow">02 / Em ação</p><h2>Combate <em>sem pausa.</em></h2><p>Gravações reais de sessões cooperativas locais de teste com quatro personagens. Vídeos em 720p e 60 FPS.</p></div>
- <div class="videos">
-  <article class="video-card"><video controls playsinline preload="metadata" poster="assets/boss.webp" aria-label="Gameplay do chefe do andar 200"><source src="assets/boss200.mp4" type="video/mp4"></video><div class="video-meta"><span class="badge red">TORMENTO V</span><span>4 JOGADORES · 20S</span></div><h3>O Guardião do Andar 200</h3><p>Três fases, ataques em área e a recompensa da vitória.</p></article>
-  <article class="video-card"><video controls playsinline preload="metadata" poster="assets/tower.webp" aria-label="Gameplay da Torre no andar 99"><source src="assets/tower99.mp4" type="video/mp4"></video><div class="video-meta"><span class="badge">TORMENTO III</span><span>4 JOGADORES · 18S</span></div><h3>As hordas do Andar 99</h3><p>Classes diferentes trabalhando juntas para vencer quatro ondas.</p></article>
- </div>
-</div></section>
-<section id="classes" class="section wrap">
- <div class="sectionhead"><p class="eyebrow">03 / Arquétipos</p><h2>Seis caminhos. <em>Uma guerra.</em></h2><p>Escolha um estilo de combate. Cada classe tem habilidades, recursos e equipamentos próprios.</p></div>
- <div class="class-grid" id="class-grid"><p>Carregando classes…</p></div>
-</section>
-<section id="builds" class="section build-section"><div class="wrap">
- <div class="sectionhead"><p class="eyebrow">04 / Guia de endgame</p><h2>Domine sua <em>build.</em></h2><p>Recomendações de sinergia, testadas com o motor do jogo. Os itens certos fazem toda a diferença.</p></div>
- <div class="build-tabs" id="build-tabs" role="tablist" aria-label="Escolha uma build"></div>
- <div id="build-panel" class="build-panel" aria-live="polite"><p>Carregando builds…</p></div>
- <p class="fine">Guia da versão testada em 29/12/2026. Os números de desempenho dependem do equipamento, afixos, atributos e Excelência. Não representam um ranking universal de DPS.</p>
-</div></section>
-<section id="itens" class="section wrap">
- <div class="sectionhead"><p class="eyebrow">05 / Compêndio</p><h2>Relíquias <em>de Vhar.</em></h2><p>Explore os 387 itens-base. Passe o mouse, toque ou selecione um item para ver atributos, requisitos e efeitos.</p></div>
- <div class="note"><strong>Como ler:</strong> equipamentos têm afixos aleatórios. As fichas exibem exemplos reais gerados pelo jogo em nível 40, sem aprimoramento, e efeitos fixos do catálogo. Poções, materiais e itens de missão aparecem no nível 1.</div>
- <div class="filters">
-  <label class="search"><span>Buscar item</span><input type="search" id="search" placeholder="Ex.: Relógio do Fim, Torreta, fogo..." autocomplete="off"></label>
-  <label><span>Classe</span><select id="class-filter"><option value="">Todas</option></select></label>
-  <label><span>Raridade</span><select id="rarity-filter"><option value="">Todas</option></select></label>
-  <label><span>Categoria</span><select id="category-filter"><option value="">Todas</option></select></label>
-  <button class="btn subtle" id="reset">Limpar</button>
- </div>
- <div class="catalog-top"><p id="count" aria-live="polite"></p><label>Ordenar <select id="sort"><option value="rarity">Raridade</option><option value="name">Nome A–Z</option></select></label></div>
- <div class="item-grid" id="item-grid" aria-label="Catálogo de itens"></div>
- <div class="pagination"><button id="prev" class="btn subtle" aria-label="Página anterior">‹ Anterior</button><span id="page-info"></span><button id="next" class="btn subtle" aria-label="Próxima página">Próxima ›</button></div>
-</section>
+</section><section class="wrap home-index" aria-label="Explorar o site"><div class="home-index-head"><div><p class="eyebrow">Explore o mundo de Vhar</p><h2>Por onde <em>começar?</em></h2></div></div><div class="home-links"><a href="jogo.html"><span class="home-num">01</span><strong>O jogo</strong><small>Campanha, masmorras e Torre.</small><span class="home-arrow">→</span></a><a href="gameplay.html"><span class="home-num">02</span><strong>Gameplay</strong><small>Assista a combates cooperativos.</small><span class="home-arrow">→</span></a><a href="classes.html"><span class="home-num">03</span><strong>Classes</strong><small>Seis estilos de combate.</small><span class="home-arrow">→</span></a><a href="builds.html"><span class="home-num">04</span><strong>Builds</strong><small>Guias e equipamentos recomendados.</small><span class="home-arrow">→</span></a><a href="itens.html"><span class="home-num">05</span><strong>Itens</strong><small>Catálogo completo e fichas.</small><span class="home-arrow">→</span></a></div></section>
 </main>
-<footer><div class="wrap footer-inner"><div><a class="brand" href="#inicio"><img src="assets/bell.svg" alt=""><span>SINOS <small>DE</small> VHAR</span></a><p>Action RPG de fantasia sombria. Projeto em desenvolvimento.</p></div><div><p>Dados do jogo · Versão de 29/12/2026</p><a href="#inicio">Voltar ao topo ↑</a></div></div></footer>
-<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
-<dialog id="item-dialog" aria-labelledby="dialog-title"><button id="close-dialog" class="dialog-close" aria-label="Fechar">×</button><div id="dialog-body"></div></dialog>
+<footer><div class="wrap footer-inner"><div><a class="brand" href="index.html"><img src="assets/bell.svg" alt=""><span>SINOS <small>DE</small> VHAR</span></a><p>Action RPG de fantasia sombria. Projeto em desenvolvimento.</p></div><div><p>Dados do jogo · Versão de 29/12/2026</p><a href="#main">Voltar ao topo ↑</a></div></div></footer>
+
 <noscript><div class="note">Ative o JavaScript para explorar o catálogo e as builds.</div></noscript>
-<script src="app.js" defer></script>
+
 </body>
 </html>
