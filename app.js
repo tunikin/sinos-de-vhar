@@ -123,7 +123,7 @@ $("search")?.addEventListener("input",()=>applyFilters());
 $("reset")?.addEventListener("click",()=>{for(const id of ["search","class-filter","rarity-filter","category-filter"])$(id).value="";$("sort").value="rarity";applyFilters();});
 $("prev")?.addEventListener("click",()=>{page--;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
 $("next")?.addEventListener("click",()=>{page++;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
-Promise.all([fetch("assets/catalog.json").then(r=>{if(!r.ok)throw Error("Catálogo indisponível");return r.json();}),fetch("assets/builds.json").then(r=>{if(!r.ok)throw Error("Builds indisponíveis");return r.json();})]).then(([d,b])=>{
+Promise.all([fetch("assets/catalog.json").then(r=>{if(!r.ok)throw Error("Catálogo indisponível");return r.json();}),fetch("assets/builds.json?v=5").then(r=>{if(!r.ok)throw Error("Builds indisponíveis");return r.json();})]).then(([d,b])=>{
  catalog=d.items;classes=d.classes;builds=b;if(currentBuild){const selected=builds.find(x=>x.id===currentBuild);if(selected)currentClass=selected.cls;else currentBuild="";} if(!clsOrder.includes(currentClass))currentClass=""; window.towerMethod=builds[0]?.ranking_method||"";
  for(const i of catalog){byId.set(i.id,i);i.search=norm([i.name,i.cat,className(i.cls),i.desc,...i.fixed_effects,...i.examples.flatMap(e=>e.lines)].join(" "));}
  const option=(value,label)=>`<option value="${esc(value)}">${esc(label)}</option>`;
