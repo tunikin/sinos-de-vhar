@@ -21,17 +21,18 @@ A interface foi inspirada na HUD e no menu originais; os seis personagens foram 
 
 ## Publicação de versões do jogo
 
-As abas Download e Histórico consultam as publicações oficiais automaticamente, sem editar o HTML a cada versão. Para publicar uma versão validada:
+As abas Download e Histórico consultam as releases automaticamente. **Somente a versão atual pode ter um pacote público.** O histórico das notas permanece público, mesmo para versões sem ZIP. Não armazenar pacotes antigos, cópias de segurança, arquivos de personagem, código-fonte do jogo ou credenciais no repositório público.
 
-1. Teste o pacote público Windows (extração, executável, arquivos dependentes, preservação de progresso e compatibilidade da versão). Não inclua saves, código-fonte do jogo ou credenciais.
-2. Crie uma GitHub Release com tag única de versão (ex. `v1.0.0`), nome legível e notas detalhadas. Inclua uma linha `<!-- vhar:validated -->` somente após validar o pacote.
-3. Nas notas, use seções Markdown (`## Novidades`, `## Balanceamento`, `## Correções`, `## Compatibilidade`) e listas com mudanças concretas.
-4. Anexe o pacote `Sinos-de-Vhar-Windows.zip` (ou `Sinos-de-Vhar-Windows-v1.0.0.zip`). Opcionalmente, anexe também `Sinos-de-Vhar-Windows.zip.sha256` para conferência de integridade. O site exibe o digest SHA-256 reportado pelo GitHub, quando disponível.
-5. Só publique como versão estável (sem draft e sem prerelease) após as validações. O site seleciona a release estável validada mais recente **por data de publicação** e mantém as anteriores. Releases incompletas, experimentais ou sem ZIP Windows não aparecem.
-6. Confira [Download](https://tunikin.github.io/sinos-de-vhar/download.html) e [Histórico](https://tunikin.github.io/sinos-de-vhar/historico.html). Se a API pública do GitHub estiver temporariamente indisponível, as páginas informam e oferecem o link oficial e botão de nova tentativa. Nunca mostram um download não verificado.
+1. Teste o novo pacote Windows (extração, executável, dependências, saves e compatibilidade). Faça uma cópia privada da versão anterior acessível apenas ao proprietário e confirme a integridade e a possibilidade de restauração antes de remover os assets públicos antigos.
+2. Prepare uma GitHub Release com tag única, nome e notas específicas em Markdown. Inclua `<!-- vhar:validated -->` após validar o pacote, e `<!-- vhar:current -->` para designar a única versão pública atual.
+3. Anexe ao lançamento atual o pacote `Sinos-de-Vhar-Windows.zip` (ou sua variante com a tag, ex. `Sinos-de-Vhar-Windows-v1.0.0.zip`). Opcionalmente, anexe o checksum correspondente; o site mostra o SHA-256 do asset quando reportado pelo GitHub.
+4. Retire a marca `<!-- vhar:current -->` das outras releases e remova seus ZIPs e checksums públicos **somente após verificar a cópia privada**. Conserve as releases e suas notas, mas não os pacotes. Só publique a atual como estável (não draft nem prerelease).
+5. Confira [Download](https://tunikin.github.io/sinos-de-vhar/download.html) e [Histórico](https://tunikin.github.io/sinos-de-vhar/historico.html). Sem marca current (compatibilidade com a primeira release), o site considera exclusivamente a publicação mais recente que não for um pré-lançamento experimental. Uma release atual retirada, não validada, sem ZIP, ou marca current duplicada deixa o Download indisponível; o site jamais seleciona automaticamente um pacote antigo.
 
-As notas são renderizadas como texto seguro (suporte a títulos, listas, negrito, código e parágrafos), sem HTML arbitrário. A marca de validação não é mostrada.
+As notas são renderizadas como texto seguro, sem HTML arbitrário ou botões de download dos pacotes antigos. As marcas internas não são mostradas. Se a API do GitHub estiver indisponível, o site não oferece um download desatualizado.
 
-### Retirar versão e fazer rollback
+### Retirar versão e fazer rollback (proprietário)
 
-Se uma versão apresentar problemas, marque-a como prerelease ou retire a marca `<!-- vhar:validated -->` da descrição (de preferência substitua por `<!-- vhar:withdrawn -->` e informe a razão nas notas). Não exclua releases anteriores nem sobrescreva seus arquivos. Após nova consulta ao GitHub, a versão estável validada anterior volta automaticamente ao destaque do Download; as demais versões validadas estão no arquivo de versões anteriores. O Histórico mantém as notas da versão retirada em uma seção claramente não recomendada, sem botão de download direto. Quando a versão for corrigida, publique uma nova tag validada.
+Se a versão atual tiver um problema, substitua a marca de validação por `<!-- vhar:withdrawn -->` e informe a razão nas notas. Mantenha a release como histórico, retirando o pacote público após arquivamento privado e verificado. O Download fica indisponível enquanto nenhuma versão atual validada estiver publicada.
+
+Para rollback, restaure exclusivamente o ZIP privado escolhido e publique-o como nova release atual validada **ou** restaure o asset da release antiga e mova a marca `<!-- vhar:current -->` para ela. Confirme que existe exatamente uma marca current, que só o pacote atual está público, e que o antigo problemático permanece arquivado de forma privada. A página exibirá apenas esse pacote restaurado; todas as notas seguem no histórico.

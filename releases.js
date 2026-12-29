@@ -2,9 +2,9 @@
   "use strict";
 
   const REPO = "tunikin/sinos-de-vhar";
-  const RELEASES = "https://github.com/" + REPO + "/releases";
   const API = "https://api.github.com/repos/" + REPO + "/releases";
   const MARK = /<!--\s*vhar:validated\s*-->/i;
+  const CURRENT = /<!--\s*vhar:current\s*-->/i;
   const WITHDRAWN = /<!--\s*vhar:withdrawn\s*-->/i;
   const ZIP = /^sinos[-_. ]?de[-_. ]?vhar[-_. ]windows(?:[-_. ]v?[\w.-]+)?\.zip$/i;
   const $ = (id) => document.getElementById(id);
@@ -42,16 +42,22 @@
     })[0] || null;
     const marked = MARK.test(body);
     const retired = WITHDRAWN.test(body);
-    // Incluir no histórico apenas versões do jogo (ZIP reconhecido ou marca explícita).
-    if (!asset && !marked && !retired) return null;
+    const designated = CURRENT.test(body);
     const approved = Boolean(asset && marked && !r.prerelease && !retired && body.replace(/<!--[\s\S]*?-->/g, "").trim());
     const reason = approved ? "" : retired ? "Retirada" : r.prerelease ? "Pré-lançamento" : !marked ? "Validação não confirmada" : !asset ? "Pacote indisponível" : "Notas incompletas";
     return { tag: r.tag_name, title: String(r.name || r.tag_name).slice(0, 200), time, body, asset, approved, reason,
-      url: RELEASES + "/tag/" + encodeURIComponent(r.tag_name) };
+      marked, retired, designated, prerelease: Boolean(r.prerelease) };
   }
   const partition = (raw) => {
     const entries = raw.map(normalize).filter(Boolean).sort((a, b) => b.time - a.time || a.tag.localeCompare(b.tag));
-    return { approved: entries.filter(r => r.approved), withdrawn: entries.filter(r => !r.approved) };
+    // Fail closed: jamais promover um pacote histórico só porque a versão atual
+    // foi retirada, incompleta ou está sem arquivo. Rollback é ação administrativa.
+    const designated = entries.filter(r => r.designated);
+    const candidate = designated.length === 1 ? designated[0] :
+      designated.length > 1 ? null :
+      entries.find(r => !r.prerelease || r.marked || r.retired) || null;
+    const current = candidate && candidate.approved ? candidate : null;
+    return { entries, candidate, current, ambiguous: designated.length > 1 };
   };
   async function fetchAll() {
     const out = [];
@@ -77,50 +83,37 @@
     if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " MB";
     return (bytes / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " KB";
   }
-  function meta(r, status) {
+  function meta(r, status, showFile = false, warning = false) {
     const wrap = el("div", "release-meta");
-    wrap.append(el("span", r.approved ? "badge" : "badge red", status || r.reason));
+    wrap.append(el("span", warning ? "badge red" : "badge", status));
     wrap.append(el("strong", "", r.tag), el("time", "", date.format(r.time)));
     wrap.lastChild.dateTime = new Date(r.time).toISOString();
-    if (r.approved) wrap.append(el("span", "", formatSize(r.asset.size) + " · ZIP"));
-    return wrap;
-  }
-  function actions(r, latest) {
-    const wrap = el("div", "release-actions");
-    if (r.approved) wrap.append(link("↓ " + (latest ? "Baixar para Windows" : "Baixar " + r.tag), r.asset.url, latest ? "btn primary" : "btn subtle"));
-    wrap.append(link("Publicação no GitHub ↗", r.url, "btn subtle"));
+    if (showFile && r.asset) wrap.append(el("span", "", formatSize(r.asset.size) + " · ZIP"));
     return wrap;
   }
   function displayDownload(state) {
-    const latest = $("latest-release"), status = $("release-status"), fallback = $("release-fallback"), older = $("older-releases");
+    const latest = $("latest-release"), status = $("release-status"), fallback = $("release-fallback");
     if (!latest) return;
     latest.replaceChildren();
-    older.replaceChildren();
     fallback.hidden = true;
     latest.hidden = true;
-    if (!state.approved.length) {
-      $("release-title").textContent = "Aguardando a primeira versão";
-      status.textContent = "Nenhum pacote Windows oficialmente validado foi publicado até agora. Quando a versão estiver pronta, aparecerá aqui automaticamente.";
-      older.append(el("p", "note", "Ainda não há versões anteriores validadas."));
+    const current = state.current;
+    if (!current) {
+      $("release-title").textContent = state.entries.length ? "Download temporariamente indisponível" : "Aguardando a primeira versão";
+      status.textContent = state.entries.length ?
+        "Nenhum pacote atual está confirmado como público e validado. Aguarde uma publicação oficial; os arquivos antigos não são liberados automaticamente." :
+        "Nenhum pacote Windows oficialmente validado foi publicado até agora. Quando a versão estiver pronta, aparecerá aqui automaticamente.";
       fallback.hidden = false;
       return;
     }
-    const current = state.approved[0];
     $("release-title").textContent = current.title;
-    status.textContent = "Versão oficial recomendada";
-    latest.append(meta(current, "VALIDADA · MAIS RECENTE"), el("p", "release-file", current.asset.name), actions(current, true));
+    status.textContent = "Versão oficial atual";
+    const controls = el("div", "release-actions");
+    controls.append(link("↓ Baixar para Windows", current.asset.url, "btn primary"));
+    latest.append(meta(current, "VALIDADA · VERSÃO ATUAL", true), el("p", "release-file", current.asset.name), controls);
     if (current.asset.digest) latest.append(el("p", "release-hash", "SHA-256: " + current.asset.digest));
     latest.append(link("Ler as notas desta versão →", "historico.html#" + anchor(current.tag), "back-link"));
     latest.hidden = false;
-    const previous = state.approved.slice(1);
-    for (const r of previous) {
-      const row = el("article", "release-row"), heading = el("div");
-      heading.append(el("h3", "", r.title), meta(r, "VALIDADA"), link("Notas desta versão →", "historico.html#" + anchor(r.tag), "back-link"));
-      const controls = actions(r, false);
-      row.append(heading, controls);
-      older.append(row);
-    }
-    if (!previous.length) older.append(el("p", "note", "Nenhuma versão anterior validada disponível."));
   }
 
   // Renderização pequena e segura: notas não recebem HTML executável.
@@ -166,31 +159,32 @@
     return root;
   }
   function anchor(tag) { return "release-" + encodeURIComponent(tag).replace(/%/g, "_"); }
-  function patch(r, latest) {
+  function patch(r, state) {
     const card = el("article", "patch-card");
     card.id = anchor(r.tag);
     const top = el("div", "patch-heading"), name = el("div");
-    name.append(el("h3", "", r.title), meta(r, r.approved ? (latest ? "MAIS RECENTE · VALIDADA" : "VALIDADA") : r.reason.toUpperCase()));
-    top.append(name, actions(r, false));
+    const isCurrent = state.current === r;
+    let label = isCurrent ? "VERSÃO ATUAL · VALIDADA" : r.retired ? "RETIRADA" :
+      r.prerelease ? "PRÉ-LANÇAMENTO" : state.candidate === r ? "INDISPONÍVEL" : "VERSÃO ANTERIOR";
+    name.append(el("h3", "", r.title), meta(r, label, false, r.retired || r.prerelease || state.candidate === r && !isCurrent));
+    top.append(name);
+    if (isCurrent) top.append(link("↓ Download da versão atual", "download.html", "btn subtle"));
     card.append(top, notes(r.body));
-    if (!r.approved) card.append(el("p", "fine", "Esta versão não é recomendada. Consulte Download para escolher uma versão validada."));
+    if (!isCurrent) card.append(el("p", "fine", "Registro histórico. O pacote não está disponível para download público nesta página."));
     return card;
   }
   function displayHistory(state) {
     const list = $("history-list"), status = $("history-status"), fallback = $("history-fallback");
     if (!list) return;
     list.replaceChildren();
-    $("withdrawn-list").replaceChildren();
     fallback.hidden = true;
-    $("withdrawn-section").hidden = !state.withdrawn.length;
-    if (!state.approved.length) {
-      status.textContent = "Ainda não há versões estáveis validadas publicadas. As notas oficiais aparecerão automaticamente a cada nova versão.";
+    if (!state.entries.length) {
+      status.textContent = "Ainda não há versões publicadas. As notas oficiais aparecerão automaticamente a cada nova versão.";
       fallback.hidden = false;
     } else {
-      status.textContent = state.approved.length + (state.approved.length === 1 ? " versão validada" : " versões validadas") + " · mais recente primeiro.";
-      state.approved.forEach((r, i) => list.append(patch(r, i === 0)));
+      status.textContent = state.entries.length + (state.entries.length === 1 ? " versão publicada" : " versões publicadas") + " · mais recente primeiro. Somente a versão atual tem download público.";
+      for (const r of state.entries) list.append(patch(r, state));
     }
-    for (const r of state.withdrawn) $("withdrawn-list").append(patch(r, false));
     if (location.hash) {
       const target = document.getElementById(location.hash.slice(1));
       if (target) target.scrollIntoView({ block: "start" });
@@ -203,12 +197,12 @@
     document.querySelectorAll("[data-retry]").forEach(b => b.disabled = true);
     if ($("latest-release")) {
       $("latest-release").hidden = true; $("latest-release").replaceChildren();
-      $("release-fallback").hidden = true; $("older-releases").replaceChildren();
+      $("release-fallback").hidden = true;
       $("release-title").textContent = "Consultar versão mais recente";
       $("release-status").textContent = "Consultando publicações oficiais…";
     }
     if ($("history-list")) {
-      $("history-list").replaceChildren(); $("history-fallback").hidden = true; $("withdrawn-section").hidden = true;
+      $("history-list").replaceChildren(); $("history-fallback").hidden = true;
       $("history-status").textContent = "Consultando histórico oficial…";
     }
     try {
@@ -219,11 +213,10 @@
       if ($("latest-release")) {
         $("release-title").textContent = "Consulta temporariamente indisponível";
         $("release-status").textContent = "Não foi possível confirmar a versão atual. Para evitar um download desatualizado, nenhum arquivo é oferecido nesta consulta.";
-        $("older-releases").append(el("p", "note", "Histórico indisponível nesta consulta."));
         $("release-fallback").hidden = false;
       }
       if ($("history-list")) {
-        $("history-status").textContent = "Não foi possível consultar as notas oficiais agora. Tente novamente ou consulte o GitHub.";
+        $("history-status").textContent = "Não foi possível consultar as notas oficiais agora. Tente novamente.";
         $("history-fallback").hidden = false;
       }
     } finally {
