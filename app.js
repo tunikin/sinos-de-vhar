@@ -69,27 +69,29 @@ function renderClasses(){
  $("class-grid").querySelectorAll("[data-class-build]").forEach(b=>b.addEventListener("click",()=>{location.href="builds.html?class="+encodeURIComponent(b.dataset.classBuild);}));
 }
 const tiers=["S","A","B","C","D"];
-const badge=b=>`<span class="tier tier-${esc(b.tier||"pending")}" aria-label="Tier histórico ${esc(b.tier||"pendente")}">${esc(b.tier||"—")}</span>`;
+const liveRank=b=>b.rank_version==="0.8.6";
+const rankLabel=b=>liveRank(b)?"atual":"histórico";
+const badge=b=>`<span class="tier tier-${esc(b.tier||"pending")}" aria-label="Tier ${rankLabel(b)} ${esc(b.tier||"pendente")}">${esc(b.tier||"—")}</span>`;
 function rankSummary(b){
  const results=b.tower||[],passed=results.filter(x=>x.cleared);
- return passed.length?`${Math.max(...passed.map(x=>x.floor))}º andar concluído · ${passed.length}/${results.length} desafios`:"Resultado em avaliação";
+ return passed.length?`${Math.max(...passed.map(x=>x.floor))}º andar concluído · ${passed.length}/${results.length} desafios`:results.length?`0/${results.length} desafios concluídos`:"Resultado em avaliação";
 }
 function rankCards(list,el){
  el.innerHTML=list.map(b=>`<button class="rank-card" data-build="${esc(b.id)}" aria-selected="${b.id===currentBuild}" aria-controls="build-panel">
- ${badge(b)}<div><strong>${esc(b.title)}</strong><small>${esc(rankSummary(b))} · #${b.rankOrder} histórico</small><span>${esc(b.style)}</span></div><span class="rank-arrow">⟶</span></button>`).join("");
+ ${badge(b)}<div><strong>${esc(b.title)}</strong><small>${esc(rankSummary(b))} · #${b.rankOrder} ${rankLabel(b)}</small><span>${esc(b.style)}</span></div><span class="rank-arrow">⟶</span></button>`).join("");
  el.querySelectorAll("[data-build]").forEach(button=>button.addEventListener("click",()=>{currentBuild=button.dataset.build;history.replaceState(null,"","?class="+encodeURIComponent(currentClass)+"&build="+encodeURIComponent(currentBuild));renderBuild();el.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});}));
 }
 function renderBuild(){
  const choice=$("build-class-picker"),head=$("build-class-head"),legend=$("tier-legend"),list=$("build-tabs"),panel=$("build-panel");
  if(!classes[currentClass]){
   currentClass="";currentBuild="";currentTier="";head.hidden=true;legend.hidden=true;list.hidden=true;panel.hidden=true;choice.hidden=false;
-  choice.innerHTML=clsOrder.map(id=>{const bs=builds.filter(b=>b.cls===id).sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));return `<a class="build-class-card class-${id}" href="?class=${id}"><div class="class-pick-art"><img src="assets/hero-${id}.webp" alt="" loading="lazy"></div><div><h3>${esc(className(id))}</h3><p>${bs.length} builds · melhor tier histórico ${bs[0]?.tier||"em avaliação"}</p><span>Ver builds →</span></div></a>`;}).join("");
+  choice.innerHTML=clsOrder.map(id=>{const bs=builds.filter(b=>b.cls===id).sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));return `<a class="build-class-card class-${id}" href="?class=${id}"><div class="class-pick-art"><img src="assets/hero-${id}.webp" alt="" loading="lazy"></div><div><h3>${esc(className(id))}</h3><p>${bs.length} builds · melhor tier ${bs[0]?.tier||"em avaliação"} · ${bs.every(liveRank)?"v0.8.6":"referência"}</p><span>Ver builds →</span></div></a>`;}).join("");
   return;
  }
  choice.hidden=true;head.hidden=false;legend.hidden=false;list.hidden=false;
  const sorted=builds.filter(b=>b.cls===currentClass).sort((a,b)=>(tiers.indexOf(a.tier)<0?9:tiers.indexOf(a.tier))-(tiers.indexOf(b.tier)<0?9:tiers.indexOf(b.tier))||(a.rankOrder??999)-(b.rankOrder??999));
- head.innerHTML=`<a class="back-link" href="builds.html">← Todas as classes</a><div class="rank-class-header"><img src="assets/hero-${currentClass}.webp" alt=""><div><p class="eyebrow">TIER LIST HISTÓRICA · TORRE DO INFINITO</p><h3>${esc(className(currentClass))}</h3><p>${sorted.length} builds especializadas · Tormento V</p></div></div>`;
- legend.innerHTML=`<div class="tier-controls"><button data-tier="" aria-pressed="${currentTier===""}">Todos</button>${tiers.map(t=>`<button data-tier="${t}" aria-pressed="${currentTier===t}"><span class="tier mini tier-${t}">${t}</span> ${sorted.filter(b=>b.tier===t).length}</button>`).join("")}</div><details class="rank-method"><summary>Como o ranking histórico da Torre foi calculado?</summary><p>${esc(window.towerMethod||"Testes isolados na Torre, com equipamento de endgame. O ranking não é uma garantia de progressão contínua.")}</p></details>`;
+ head.innerHTML=`<a class="back-link" href="builds.html">← Todas as classes</a><div class="rank-class-header"><img src="assets/hero-${currentClass}.webp" alt=""><div><p class="eyebrow">TIER LIST · TORRE DO INFINITO</p><h3>${esc(className(currentClass))}</h3><p>${sorted.length} builds especializadas · Tormento V</p></div></div>`;
+ legend.innerHTML=`<div class="tier-controls"><button data-tier="" aria-pressed="${currentTier===""}">Todos</button>${tiers.map(t=>`<button data-tier="${t}" aria-pressed="${currentTier===t}"><span class="tier mini tier-${t}">${t}</span> ${sorted.filter(b=>b.tier===t).length}</button>`).join("")}</div><details class="rank-method"><summary>Como o ranking da Torre foi calculado?</summary><p>${esc(window.towerMethod||"Testes isolados na Torre, com equipamento de endgame. O ranking não é uma garantia de progressão contínua.")}</p></details>`;
  legend.querySelectorAll("[data-tier]").forEach(button=>button.addEventListener("click",()=>{currentTier=button.dataset.tier;const shown=sorted.filter(b=>!currentTier||b.tier===currentTier);if(!shown.some(b=>b.id===currentBuild))currentBuild=shown[0]?.id||"";renderBuild();}));
  const visible=sorted.filter(b=>!currentTier||b.tier===currentTier);
  if(!visible.length){list.innerHTML='<p class="empty">Nenhuma build desta classe neste tier.</p>';panel.hidden=true;return;}
@@ -100,9 +102,9 @@ function renderBuild(){
  const gear=b.gear.map(g=>{const i=byId.get(g.id),r=rarity(i,g.rarity);return `<button class="gear-button" data-item="${esc(i.id)}" data-rarity="${r}" data-note="${esc(g.note)}" style="--rarity:${colors[r]}">${icon(i)}<span class="gear-text"><small>${esc(g.slot)} · ${rarityNames[r]}</small><b>${esc(i.name)}</b>${g.note?`<span>${esc(g.note)}</span>`:""}</span></button>`;}).join("");
  const block=(title,text)=>!text?"":`<div class="detail-block"><h4>${esc(title)}</h4><p>${esc(text)}</p></div>`;
  const resultRows=(b.tower||[]).map(r=>`<tr><th scope="row">${r.floor}º</th><td class="${r.cleared?"pass":"fail"}">${r.cleared?"Concluído":r.dead?"Derrota":"Limite de tempo"}</td><td>${Number(r.seconds).toLocaleString("pt-BR")} s</td><td>${r.kills}</td><td>${r.potions}</td><td>${Number(r.hp_percent).toLocaleString("pt-BR")}%</td></tr>`).join("");
- const video=b.video?`<video class="build-gameplay" controls playsinline preload="metadata" ${b.poster?`poster="${esc(b.poster)}"`:""} aria-label="Gameplay de ${esc(b.title)}"><source src="${esc(b.video)}" type="video/mp4"></video><p class="fine">Gameplay de referência de versão anterior, capturada na Torre. ${esc(b.videoCaption||"")}</p>`:`<div class="pending-video"><span>▶</span><p>Gravação específica em preparação.</p></div>`;
+ const video=b.video?`<video class="build-gameplay" controls playsinline preload="none" ${b.poster?`poster="${esc(b.poster)}"`:""} aria-label="Gameplay de ${esc(b.title)}"><source src="${esc(b.video)}" type="video/mp4"></video><p class="fine">${b.video_version==="0.8.6"?"Gameplay v0.8.6 · 60 FPS nativos.":"Gameplay de referência de versão anterior, capturada na Torre."} ${esc(b.videoCaption||"")}</p>`:`<div class="pending-video"><span>▶</span><p>Gravação específica em preparação.</p></div>`;
  panel.innerHTML=`<div class="build-head"><div class="build-avatar"><img src="assets/hero-${b.cls}.webp" alt="" loading="lazy"></div><div class="build-heading"><div class="build-tag">${esc(className(b.cls))} · ENDGAME / NÍVEL 40</div><h3>${esc(b.title)}</h3><p>${esc(b.style)}</p></div>${badge(b)}</div>
- <div class="tower-evidence"><div><h3>Gameplay da build</h3>${video}</div><div><h3>Desempenho histórico na Torre</h3><p class="tower-summary">${esc(rankSummary(b))}</p><div class="tower-table-wrap"><table class="tower-table"><thead><tr><th>Andar</th><th>Resultado</th><th>Tempo</th><th>Abates</th><th>Poções</th><th>Vida mín.</th></tr></thead><tbody>${resultRows||'<tr><td colspan="6">Avaliação pendente</td></tr>'}</tbody></table></div><p class="fine">Vida mínima durante o combate, não vida restante. Testes isolados anteriores à v0.8.6; não revalidados após o balanceamento.</p></div></div>
+ <div class="tower-evidence"><div><h3>Gameplay da build</h3>${video}</div><div><h3>Desempenho ${liveRank(b)?"na Torre · v0.8.6":"histórico na Torre"}</h3><p class="tower-summary">${esc(rankSummary(b))}</p><div class="tower-table-wrap"><table class="tower-table"><thead><tr><th>Andar</th><th>Resultado</th><th>Tempo</th><th>Abates</th><th>Poções</th><th>Vida mín.</th></tr></thead><tbody>${resultRows||'<tr><td colspan="6">Avaliação pendente</td></tr>'}</tbody></table></div><p class="fine">Vida mínima durante o combate, não vida restante. ${liveRank(b)?"Testes isolados na v0.8.6, com controle automatizado. Não representam uma subida contínua.":"Testes isolados anteriores à v0.8.6; não revalidados após o balanceamento."}</p></div></div>
  <div class="build-layout"><div><h3>Equipamentos recomendados</h3><div class="gear-list">${gear}</div></div><div>${block("Atributos",b.attributes)}${block("Barra de habilidades",b.bar)}${block("Passivas",b.passives)}${block("Sinergia",b.synergy)}${block("Como jogar",b.rotation)}${block("Afixos prioritários",b.affixes)}${block("Alternativas e observações",b.tip?.join(" "))}</div></div>`;
  bindItems(panel);
 }
@@ -130,8 +132,10 @@ $("search")?.addEventListener("input",()=>applyFilters());
 $("reset")?.addEventListener("click",()=>{for(const id of ["search","class-filter","rarity-filter","category-filter"])$(id).value="";$("sort").value="rarity";applyFilters();});
 $("prev")?.addEventListener("click",()=>{page--;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
 $("next")?.addEventListener("click",()=>{page++;renderCatalog();$("item-grid").scrollIntoView({block:"start",behavior:"smooth"});});
-Promise.all([fetch("assets/catalog.json?v=6").then(r=>{if(!r.ok)throw Error("Catálogo indisponível");return r.json();}),fetch("assets/builds.json?v=5").then(r=>{if(!r.ok)throw Error("Builds indisponíveis");return r.json();})]).then(([d,b])=>{
- catalog=d.items;classes=d.classes;builds=b;if(currentBuild){const selected=builds.find(x=>x.id===currentBuild);if(selected)currentClass=selected.cls;else currentBuild="";} if(!clsOrder.includes(currentClass))currentClass=""; window.towerMethod=builds[0]?.ranking_method||"";
+Promise.all([fetch("assets/catalog.json?v=6").then(r=>{if(!r.ok)throw Error("Catálogo indisponível");return r.json();}),fetch("assets/builds.json?v=7").then(r=>{if(!r.ok)throw Error("Builds indisponíveis");return r.json();})]).then(([d,b])=>{
+ catalog=d.items;classes=d.classes;builds=b;
+ const versionNote=$("build-version-note"); if(versionNote){const vc=builds.filter(x=>x.video_version==="0.8.6").length,rc=builds.filter(liveRank).length;versionNote.innerHTML=`<strong>Versão 0.8.6:</strong> ${vc}/${builds.length} gameplays novas em 60 FPS nativos. ${rc===builds.length?"Ranking revalidado em 108 desafios com controle automatizado, sem invulnerabilidade.":"O ranking ainda é referência histórica, não revalidado para todas as builds."}`; }
+ if(currentBuild){const selected=builds.find(x=>x.id===currentBuild);if(selected)currentClass=selected.cls;else currentBuild="";} if(!clsOrder.includes(currentClass))currentClass=""; window.towerMethod=builds[0]?.ranking_method||"";
  for(const i of catalog){byId.set(i.id,i);i.search=norm([i.name,i.cat,className(i.cls),i.desc,...i.fixed_effects,...i.examples.flatMap(e=>e.lines)].join(" "));}
  const option=(value,label)=>`<option value="${esc(value)}">${esc(label)}</option>`;
  if($("class-filter")) $("class-filter").insertAdjacentHTML("beforeend",clsOrder.map(k=>option(k,classes[k].name)).join(""));
